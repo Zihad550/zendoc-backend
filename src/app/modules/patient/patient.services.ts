@@ -1,8 +1,22 @@
-import { Patient, Prisma, UserStatus, prisma } from "../../database";
+import status from "http-status";
+import { Patient, Prisma, UserRole, UserStatus, prisma } from "../../database";
+import AppError from "../../errors/AppError";
+import { IJwtPayload } from "../../interfaces/jwt.interface";
 import { IPaginationOptions } from "../../interfaces/pagination";
 import { paginationUtils } from "../../utils/pagination.utils";
 import { patientSearchableFields } from "./patient.constants";
 import { IPatientFilterRequest, IPatientUpdate } from "./patient.interface";
+
+// The other roles are limited by the auth middleware of the route.
+const checkOwnRecord = async (id: string, user: IJwtPayload) => {
+  if (user.role !== UserRole.PATIENT) return;
+  const patient = await prisma.patient.findUnique({
+    where: { id },
+    select: { email: true },
+  });
+  if (patient?.email !== user.email)
+    throw new AppError(status.FORBIDDEN, "You can only use your own record!");
+};
 
 const getAllFromDB = async (
   filters: IPatientFilterRequest,
@@ -198,6 +212,7 @@ const softDelete = async (id: string): Promise<Patient | null> => {
 };
 
 export const PatientServices = {
+  checkOwnRecord,
   getAllFromDB,
   getByIdFromDB,
   updateIntoDB,

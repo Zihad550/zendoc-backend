@@ -5,3 +5,11 @@ export const patientFilterableFields: string[] = [
   "email",
   "contactNo",
 ];
+
+export const patientOwnUpdatableFields = [
+  "name",
+  "contactNumber",
+  "address",
+  "patientHealthData",
+  "medicalReport",
+];

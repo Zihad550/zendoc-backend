@@ -1,15 +1,38 @@
 import express from "express";
+import { UserRole } from "../../database";
+import auth from "../../middlewares/auth";
 import { PatientControllers } from "./patient.controller";
 
 const router = express.Router();
 
-router.get("/", PatientControllers.getAllFromDB);
+router.get(
+  "/",
+  auth(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.DOCTOR),
+  PatientControllers.getAllFromDB,
+);
 
-router.get("/:id", PatientControllers.getByIdFromDB);
+// A patient can read and update only their own record.
+router.get(
+  "/:id",
+  auth(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.DOCTOR, UserRole.PATIENT),
+  PatientControllers.getByIdFromDB,
+);
 
-router.patch("/:id", PatientControllers.updateIntoDB);
+router.patch(
+  "/:id",
+  auth(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.PATIENT),
+  PatientControllers.updateIntoDB,
+);
 
-router.delete("/:id", PatientControllers.deleteFromDB);
-router.delete("/soft/:id", PatientControllers.softDelete);
+router.delete(
+  "/:id",
+  auth(UserRole.SUPER_ADMIN, UserRole.ADMIN),
+  PatientControllers.deleteFromDB,
+);
+router.delete(
+  "/soft/:id",
+  auth(UserRole.SUPER_ADMIN, UserRole.ADMIN),
+  PatientControllers.softDelete,
+);
 
 export const PatientRoutes = router;

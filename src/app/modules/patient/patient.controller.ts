@@ -1,5 +1,9 @@
 import status from "http-status";
-import { patientFilterableFields } from "./patient.constants";
+import { UserRole } from "../../database";
+import {
+  patientFilterableFields,
+  patientOwnUpdatableFields,
+} from "./patient.constants";
 import { PatientServices } from "./patient.services";
 import catchAsync from "../../utils/catchAsync";
 import pick from "../../utils/pick";
@@ -22,6 +26,7 @@ const getAllFromDB = catchAsync(async (req, res) => {
 
 const getByIdFromDB = catchAsync(async (req, res) => {
   const { id } = req.params;
+  await PatientServices.checkOwnRecord(id, req.user);
   const result = await PatientServices.getByIdFromDB(id);
 
   sendResponse(res, {
@@ -34,7 +39,12 @@ const getByIdFromDB = catchAsync(async (req, res) => {
 
 const updateIntoDB = catchAsync(async (req, res) => {
   const { id } = req.params;
-  const result = await PatientServices.updateIntoDB(id, req.body);
+  await PatientServices.checkOwnRecord(id, req.user);
+  const payload =
+    req.user.role === UserRole.PATIENT
+      ? pick(req.body, patientOwnUpdatableFields)
+      : req.body;
+  const result = await PatientServices.updateIntoDB(id, payload);
 
   sendResponse(res, {
     statusCode: status.OK,
