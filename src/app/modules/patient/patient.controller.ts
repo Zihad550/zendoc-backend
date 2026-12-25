@@ -1,4 +1,3 @@
-import { Request, Response } from "express";
 import status from "http-status";
 import { patientFilterableFields } from "./patient.constants";
 import { PatientServices } from "./patient.services";
@@ -6,7 +5,7 @@ import catchAsync from "../../utils/catchAsync";
 import pick from "../../utils/pick";
 import sendResponse from "../../utils/sendResponse";
 
-const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
+const getAllFromDB = catchAsync(async (req, res) => {
   const filters = pick(req.query, patientFilterableFields);
   const options = pick(req.query, ["limit", "page", "sortBy", "sortOrder"]);
 
@@ -21,7 +20,7 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const getByIdFromDB = catchAsync(async (req: Request, res: Response) => {
+const getByIdFromDB = catchAsync(async (req, res) => {
   const { id } = req.params;
   const result = await PatientServices.getByIdFromDB(id);
 
@@ -33,7 +32,7 @@ const getByIdFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const updateIntoDB = catchAsync(async (req: Request, res: Response) => {
+const updateIntoDB = catchAsync(async (req, res) => {
   const { id } = req.params;
   const result = await PatientServices.updateIntoDB(id, req.body);
 
@@ -45,7 +44,7 @@ const updateIntoDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const deleteFromDB = catchAsync(async (req: Request, res: Response) => {
+const deleteFromDB = catchAsync(async (req, res) => {
   const { id } = req.params;
   const result = await PatientServices.deleteFromDB(id);
   sendResponse(res, {
@@ -56,7 +55,7 @@ const deleteFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const softDelete = catchAsync(async (req: Request, res: Response) => {
+const softDelete = catchAsync(async (req, res) => {
   const { id } = req.params;
   const result = await PatientServices.softDelete(id);
   sendResponse(res, {

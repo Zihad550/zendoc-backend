@@ -1,6 +1,9 @@
 import { RequestHandler } from "express";
 
-const catchAsync = (fn: RequestHandler): RequestHandler => {
+// No route uses a wildcard, so each param is a single string
+type Handler = RequestHandler<Record<string, string>>;
+
+const catchAsync = (fn: Handler): Handler => {
   return (req, res, next) => {
     Promise.resolve(fn(req, res, next)).catch((err) => next(err));
   };

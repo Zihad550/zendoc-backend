@@ -43,7 +43,7 @@ ZenDoc Backend is a robust healthcare technology platform that connects patients
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js (v24, or v22.22.1 or higher)
 - PostgreSQL database
 - pnpm package manager
 - Git
